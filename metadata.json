@@ -1,0 +1,6 @@
+{
+  "name": "SIMKEU RA DARUSYIFA",
+  "description": "Sistem Informasi Manajemen Keuangan RA Darusyifa Arjawinangun - Solusi keuangan sekolah terintegrasi dengan SPP, PPDB, Tabungan, dan Portal Wali Murid.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
