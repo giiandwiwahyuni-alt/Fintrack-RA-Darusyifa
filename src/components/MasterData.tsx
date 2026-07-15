@@ -11,7 +11,8 @@ import {
   GraduationCap, 
   CreditCard,
   UserCheck,
-  Smartphone
+  Smartphone,
+  Tags
 } from 'lucide-react';
 import { 
   AcademicYear, 
@@ -34,6 +35,14 @@ interface MasterDataProps {
   onAddClass: (cls: SchoolClass) => void;
   onAddParent: (parent: Parent) => void;
   onAddYear: (year: AcademicYear) => void;
+  incomeCategories: { id: string; name: string }[];
+  expenseCategories: { id: string; name: string }[];
+  onAddIncomeCategory: (cat: { id: string; name: string }) => void;
+  onUpdateIncomeCategory: (id: string, name: string) => void;
+  onDeleteIncomeCategory: (id: string) => void;
+  onAddExpenseCategory: (cat: { id: string; name: string }) => void;
+  onUpdateExpenseCategory: (id: string, name: string) => void;
+  onDeleteExpenseCategory: (id: string) => void;
 }
 
 export default function MasterData({
@@ -47,9 +56,17 @@ export default function MasterData({
   onAddTeacher,
   onAddClass,
   onAddParent,
-  onAddYear
+  onAddYear,
+  incomeCategories,
+  expenseCategories,
+  onAddIncomeCategory,
+  onUpdateIncomeCategory,
+  onDeleteIncomeCategory,
+  onAddExpenseCategory,
+  onUpdateExpenseCategory,
+  onDeleteExpenseCategory
 }: MasterDataProps) {
-  const [activeSubTab, setActiveSubTab] = useState<'SISWA' | 'GURU' | 'KELAS' | 'TAHUN_AJARAN' | 'KAS_BANK'>('SISWA');
+  const [activeSubTab, setActiveSubTab] = useState<'SISWA' | 'GURU' | 'KELAS' | 'TAHUN_AJARAN' | 'KAS_BANK' | 'KATEGORI'>('SISWA');
   const [searchTerm, setSearchTerm] = useState('');
 
   // Form states
@@ -84,6 +101,12 @@ export default function MasterData({
     year: '',
     isActive: false
   });
+
+  // Category Editing Inline States
+  const [editingIncomeId, setEditingIncomeId] = useState<string | null>(null);
+  const [editingIncomeValue, setEditingIncomeValue] = useState<string>('');
+  const [editingExpenseId, setEditingExpenseId] = useState<string | null>(null);
+  const [editingExpenseValue, setEditingExpenseValue] = useState<string>('');
 
   // Submit handers
   const submitSiswa = (e: React.FormEvent) => {
@@ -206,11 +229,20 @@ export default function MasterData({
             <CreditCard size={15} />
             Kas & Bank
           </button>
+          <button
+            onClick={() => { setActiveSubTab('KATEGORI'); setSearchTerm(''); }}
+            className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl cursor-pointer transition-all ${
+              activeSubTab === 'KATEGORI' ? 'bg-white text-emerald-950 shadow-sm border border-slate-200/30 font-black' : 'text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <Tags size={15} />
+            Kategori Keuangan ({incomeCategories.length + expenseCategories.length})
+          </button>
         </div>
 
         {/* Action Button & Search */}
         <div className="flex items-center gap-2">
-          {activeSubTab !== 'KAS_BANK' && (
+          {activeSubTab !== 'KAS_BANK' && activeSubTab !== 'KATEGORI' && (
             <div className="relative">
               <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
                 <Search size={14} />
@@ -709,6 +741,294 @@ export default function MasterData({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* SUBTAB 6: KATEGORI KEUANGAN */}
+      {activeSubTab === 'KATEGORI' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-fade-in">
+          
+          {/* Card 1: Kategori Pemasukan */}
+          <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center font-bold text-sm">
+                  📥
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-slate-800 text-sm">Kategori Pemasukan</h3>
+                  <p className="text-[10px] text-slate-400 font-medium">Sumber dana sekolah, SPP, donasi, dll</p>
+                </div>
+              </div>
+              <span className="bg-emerald-50 text-emerald-800 text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider font-mono">
+                {incomeCategories.length} Kategori
+              </span>
+            </div>
+
+            {/* Quick Add Form */}
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              const form = e.currentTarget;
+              const idInput = form.elements.namedItem('catId') as HTMLInputElement;
+              const nameInput = form.elements.namedItem('catName') as HTMLInputElement;
+              const id = idInput.value.trim().toUpperCase().replace(/[^A-Z0-9_]/g, '_');
+              const name = nameInput.value.trim();
+              if (id && name) {
+                if (incomeCategories.some(c => c.id === id)) {
+                  alert('ID Kategori sudah digunakan!');
+                  return;
+                }
+                onAddIncomeCategory({ id, name });
+                form.reset();
+              }
+            }} className="flex flex-col sm:flex-row gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+              <input
+                name="catId"
+                type="text"
+                required
+                placeholder="ID (misal: SPP_MINI)"
+                className="w-full sm:w-1/3 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 shadow-sm uppercase font-mono"
+              />
+              <input
+                name="catName"
+                type="text"
+                required
+                placeholder="Nama Kategori (misal: SPP Mini-Class)"
+                className="w-full sm:flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 shadow-sm"
+              />
+              <button
+                type="submit"
+                className="bg-emerald-900 hover:bg-emerald-800 text-white font-black text-xs px-4 py-2 rounded-xl transition-all shadow-sm cursor-pointer whitespace-nowrap"
+              >
+                Tambah
+              </button>
+            </form>
+
+            {/* Categories List */}
+            <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1">
+              {incomeCategories.map((cat) => {
+                const isEditing = editingIncomeId === cat.id;
+                return (
+                  <div key={cat.id} className="flex items-center justify-between p-3 bg-white hover:bg-slate-50 border border-slate-100 rounded-2xl transition-all shadow-xs">
+                    {isEditing ? (
+                      <div className="flex items-center gap-2 flex-1 mr-2">
+                        <span className="text-[10px] font-bold font-mono text-slate-400 bg-slate-100 px-2 py-1 rounded">
+                          {cat.id}
+                        </span>
+                        <input
+                          type="text"
+                          value={editingIncomeValue}
+                          onChange={(e) => setEditingIncomeValue(e.target.value)}
+                          className="flex-1 bg-slate-50 border border-emerald-600 rounded-xl px-3 py-1 text-xs font-bold focus:outline-none"
+                          autoFocus
+                        />
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-extrabold font-mono text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-xl">
+                          {cat.id}
+                        </span>
+                        <span className="text-xs font-bold text-slate-700">{cat.name}</span>
+                      </div>
+                    )}
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      {isEditing ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (editingIncomeValue.trim()) {
+                                onUpdateIncomeCategory(cat.id, editingIncomeValue.trim());
+                                setEditingIncomeId(null);
+                              }
+                            }}
+                            className="px-2 py-1 text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-lg text-xs font-extrabold cursor-pointer"
+                          >
+                            Simpan
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingIncomeId(null)}
+                            className="px-2 py-1 text-slate-500 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold cursor-pointer"
+                          >
+                            Batal
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingIncomeId(cat.id);
+                              setEditingIncomeValue(cat.name);
+                            }}
+                            className="p-1.5 text-slate-500 hover:text-emerald-900 hover:bg-slate-100 rounded-xl transition-all cursor-pointer"
+                            title="Ubah Nama Kategori"
+                          >
+                            <Edit size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (confirm(`Apakah Anda yakin ingin menghapus kategori pemasukan "${cat.name}" (${cat.id})?`)) {
+                                onDeleteIncomeCategory(cat.id);
+                              }
+                            }}
+                            className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all cursor-pointer"
+                            title="Hapus Kategori"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Card 2: Kategori Pengeluaran */}
+          <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center font-bold text-sm">
+                  💸
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-slate-800 text-sm">Kategori Pengeluaran</h3>
+                  <p className="text-[10px] text-slate-400 font-medium">Biaya operasional, gaji, sarana, dll</p>
+                </div>
+              </div>
+              <span className="bg-amber-50 text-amber-800 text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider font-mono">
+                {expenseCategories.length} Kategori
+              </span>
+            </div>
+
+            {/* Quick Add Form */}
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              const form = e.currentTarget;
+              const idInput = form.elements.namedItem('catId') as HTMLInputElement;
+              const nameInput = form.elements.namedItem('catName') as HTMLInputElement;
+              const id = idInput.value.trim().toUpperCase().replace(/[^A-Z0-9_]/g, '_');
+              const name = nameInput.value.trim();
+              if (id && name) {
+                if (expenseCategories.some(c => c.id === id)) {
+                  alert('ID Kategori sudah digunakan!');
+                  return;
+                }
+                onAddExpenseCategory({ id, name });
+                form.reset();
+              }
+            }} className="flex flex-col sm:flex-row gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+              <input
+                name="catId"
+                type="text"
+                required
+                placeholder="ID (misal: GAJI)"
+                className="w-full sm:w-1/3 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:border-amber-600 focus:ring-1 focus:ring-amber-600 shadow-sm uppercase font-mono"
+              />
+              <input
+                name="catName"
+                type="text"
+                required
+                placeholder="Nama Kategori (misal: Gaji Ekstrakurikuler)"
+                className="w-full sm:flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:border-amber-600 focus:ring-1 focus:ring-amber-600 shadow-sm"
+              />
+              <button
+                type="submit"
+                className="bg-amber-900 hover:bg-amber-800 text-white font-black text-xs px-4 py-2 rounded-xl transition-all shadow-sm cursor-pointer whitespace-nowrap"
+              >
+                Tambah
+              </button>
+            </form>
+
+            {/* Categories List */}
+            <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1">
+              {expenseCategories.map((cat) => {
+                const isEditing = editingExpenseId === cat.id;
+                return (
+                  <div key={cat.id} className="flex items-center justify-between p-3 bg-white hover:bg-slate-50 border border-slate-100 rounded-2xl transition-all shadow-xs">
+                    {isEditing ? (
+                      <div className="flex items-center gap-2 flex-1 mr-2">
+                        <span className="text-[10px] font-bold font-mono text-slate-400 bg-slate-100 px-2 py-1 rounded">
+                          {cat.id}
+                        </span>
+                        <input
+                          type="text"
+                          value={editingExpenseValue}
+                          onChange={(e) => setEditingExpenseValue(e.target.value)}
+                          className="flex-1 bg-slate-50 border border-amber-600 rounded-xl px-3 py-1 text-xs font-bold focus:outline-none"
+                          autoFocus
+                        />
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-extrabold font-mono text-amber-800 bg-amber-50 px-2.5 py-1 rounded-xl">
+                          {cat.id}
+                        </span>
+                        <span className="text-xs font-bold text-slate-700">{cat.name}</span>
+                      </div>
+                    )}
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      {isEditing ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (editingExpenseValue.trim()) {
+                                onUpdateExpenseCategory(cat.id, editingExpenseValue.trim());
+                                setEditingExpenseId(null);
+                              }
+                            }}
+                            className="px-2 py-1 text-amber-800 bg-amber-50 hover:bg-amber-100 rounded-lg text-xs font-extrabold cursor-pointer"
+                          >
+                            Simpan
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingExpenseId(null)}
+                            className="px-2 py-1 text-slate-500 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold cursor-pointer"
+                          >
+                            Batal
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingExpenseId(cat.id);
+                              setEditingExpenseValue(cat.name);
+                            }}
+                            className="p-1.5 text-slate-500 hover:text-amber-900 hover:bg-slate-100 rounded-xl transition-all cursor-pointer"
+                            title="Ubah Nama Kategori"
+                          >
+                            <Edit size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (confirm(`Apakah Anda yakin ingin menghapus kategori pengeluaran "${cat.name}" (${cat.id})?`)) {
+                                onDeleteExpenseCategory(cat.id);
+                              }
+                            }}
+                            className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all cursor-pointer"
+                            title="Hapus Kategori"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}

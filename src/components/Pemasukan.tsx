@@ -26,6 +26,7 @@ interface PemasukanProps {
   classes: SchoolClass[];
   onAddIncome: (transaction: Omit<IncomeTransaction, 'id' | 'time'>) => void;
   onViewReceipt: (transaction: IncomeTransaction) => void;
+  categories: { id: string; name: string }[];
 }
 
 export default function Pemasukan({
@@ -33,7 +34,8 @@ export default function Pemasukan({
   parents,
   classes,
   onAddIncome,
-  onViewReceipt
+  onViewReceipt,
+  categories
 }: PemasukanProps) {
   // Form state
   const [isStudentRelated, setIsStudentRelated] = useState(true);
@@ -215,21 +217,13 @@ export default function Pemasukan({
                 className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs font-semibold focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 shadow-sm font-medium transition-colors"
               >
                 {isStudentRelated ? (
-                  <>
-                    <option value="SPP">SPP Bulanan</option>
-                    <option value="PPDB">PPDB (Pendaftaran)</option>
-                    <option value="DAFTAR_ULANG">Daftar Ulang</option>
-                    <option value="UANG_BUKU">Uang Buku Paket</option>
-                    <option value="SERAGAM">Seragam Sekolah</option>
-                    <option value="ATK">Uang ATK</option>
-                    <option value="KEGIATAN">Kegiatan Sekolah / Outing</option>
-                    <option value="TABUNGAN_MASUK">Setor Tabungan Siswa</option>
-                  </>
+                  categories.filter(c => c.id !== 'DONASI_INFAK' && c.id !== 'LAIN_LAIN').map(c => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))
                 ) : (
-                  <>
-                    <option value="DONASI_INFAK">Donasi / Infak Masjid</option>
-                    <option value="LAIN_LAIN">Penerimaan Lain-Lain</option>
-                  </>
+                  categories.filter(c => c.id === 'DONASI_INFAK' || c.id === 'LAIN_LAIN').map(c => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))
                 )}
               </select>
             </div>

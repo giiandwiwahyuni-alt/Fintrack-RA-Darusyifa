@@ -152,6 +152,33 @@ export default function App() {
     ];
   });
 
+  const [incomeCategories, setIncomeCategories] = useState<{ id: string; name: string }[]>(() => {
+    const saved = localStorage.getItem('simkeu_income_categories');
+    return saved ? JSON.parse(saved) : [
+      { id: 'SPP', name: 'SPP Bulanan' },
+      { id: 'PPDB', name: 'PPDB (Pendaftaran)' },
+      { id: 'DAFTAR_ULANG', name: 'Daftar Ulang' },
+      { id: 'UANG_BUKU', name: 'Uang Buku Paket' },
+      { id: 'SERAGAM', name: 'Seragam Sekolah' },
+      { id: 'ATK', name: 'Uang ATK' },
+      { id: 'KEGIATAN', name: 'Kegiatan Sekolah / Outing' },
+      { id: 'TABUNGAN_MASUK', name: 'Setor Tabungan Siswa' },
+      { id: 'DONASI_INFAK', name: 'Donasi / Infak Masjid' },
+      { id: 'LAIN_LAIN', name: 'Penerimaan Lain-Lain' }
+    ];
+  });
+
+  const [expenseCategories, setExpenseCategories] = useState<{ id: string; name: string }[]>(() => {
+    const saved = localStorage.getItem('simkeu_expense_categories');
+    return saved ? JSON.parse(saved) : [
+      { id: 'OPERASIONAL_SEKOLAH', name: 'Operasional Sekolah (Listrik, Internet, ATK, Air)' },
+      { id: 'GAJI_GURU_HONOR', name: 'Gaji Guru & Honor Staff' },
+      { id: 'SARANA_PRASARANA', name: 'Sarana Prasarana (Renovasi, Peralatan, Perawatan)' },
+      { id: 'KEGIATAN_SEKOLAH', name: 'Kegiatan Siswa (PHBI, Market Day, Outing)' },
+      { id: 'LAIN_LAIN', name: 'Pengeluaran Lain-Lain' }
+    ];
+  });
+
   // Receipt Modal State
   const [selectedReceipt, setSelectedReceipt] = useState<IncomeTransaction | null>(null);
   const [isReceiptOpen, setIsReceiptOpen] = useState(false);
@@ -166,9 +193,18 @@ export default function App() {
     return saved === 'true';
   });
 
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(() => {
+    const saved = localStorage.getItem('simkeu_sidebar_open');
+    return saved !== 'false';
+  });
+
   useEffect(() => {
     localStorage.setItem('simkeu_sidebar_collapsed', String(isSidebarCollapsed));
   }, [isSidebarCollapsed]);
+
+  useEffect(() => {
+    localStorage.setItem('simkeu_sidebar_open', String(isSidebarOpen));
+  }, [isSidebarOpen]);
 
   // Sync to local storage on state change
   useEffect(() => {
@@ -192,7 +228,9 @@ export default function App() {
     localStorage.setItem('simkeu_banks', JSON.stringify(banks));
     localStorage.setItem('simkeu_audit_logs', JSON.stringify(auditLogs));
     localStorage.setItem('simkeu_notification_logs', JSON.stringify(notificationLogs));
-  }, [academicYears, classes, teachers, parents, students, savings, savingsMutations, incomes, expenses, banks, auditLogs, notificationLogs]);
+    localStorage.setItem('simkeu_income_categories', JSON.stringify(incomeCategories));
+    localStorage.setItem('simkeu_expense_categories', JSON.stringify(expenseCategories));
+  }, [academicYears, classes, teachers, parents, students, savings, savingsMutations, incomes, expenses, banks, auditLogs, notificationLogs, incomeCategories, expenseCategories]);
 
   // If active user switches to ORANG_TUA, force portal tab
   useEffect(() => {
@@ -266,6 +304,36 @@ export default function App() {
   const handleAddYear = (year: AcademicYear) => {
     setAcademicYears(prev => [...prev, year]);
     logSecurityAction('TAMBAH_TAHUN_PELAJARAN', `Menambahkan tahun pelajaran baru: ${year.year}`);
+  };
+
+  const handleAddIncomeCategory = (newCat: { id: string; name: string }) => {
+    setIncomeCategories(prev => [...prev, newCat]);
+    logSecurityAction('TAMBAH_KATEGORI_MASUK', `Menambah kategori pemasukan baru: ${newCat.name} (${newCat.id})`);
+  };
+
+  const handleUpdateIncomeCategory = (id: string, updatedName: string) => {
+    setIncomeCategories(prev => prev.map(c => c.id === id ? { ...c, name: updatedName } : c));
+    logSecurityAction('EDIT_KATEGORI_MASUK', `Mengubah kategori pemasukan ID ${id} menjadi: ${updatedName}`);
+  };
+
+  const handleDeleteIncomeCategory = (id: string) => {
+    setIncomeCategories(prev => prev.filter(c => c.id !== id));
+    logSecurityAction('HAPUS_KATEGORI_MASUK', `Menghapus kategori pemasukan ID: ${id}`);
+  };
+
+  const handleAddExpenseCategory = (newCat: { id: string; name: string }) => {
+    setExpenseCategories(prev => [...prev, newCat]);
+    logSecurityAction('TAMBAH_KATEGORI_KELUAR', `Menambah kategori pengeluaran baru: ${newCat.name} (${newCat.id})`);
+  };
+
+  const handleUpdateExpenseCategory = (id: string, updatedName: string) => {
+    setExpenseCategories(prev => prev.map(c => c.id === id ? { ...c, name: updatedName } : c));
+    logSecurityAction('EDIT_KATEGORI_KELUAR', `Mengubah kategori pengeluaran ID ${id} menjadi: ${updatedName}`);
+  };
+
+  const handleDeleteExpenseCategory = (id: string) => {
+    setExpenseCategories(prev => prev.filter(c => c.id !== id));
+    logSecurityAction('HAPUS_KATEGORI_KELUAR', `Menghapus kategori pengeluaran ID: ${id}`);
   };
 
   // Record an Income Transaction (Back-office Bendahara)
@@ -632,6 +700,16 @@ export default function App() {
       <header className="bg-emerald-950 text-white shadow-md border-b-4 border-amber-400 py-3 px-6 sticky top-0 z-40">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
+            {/* Sidebar toggle button (hamburger) */}
+            <button
+              onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+              className="p-2 bg-emerald-900 hover:bg-emerald-800 border border-emerald-800/80 rounded-xl text-amber-400 focus:outline-none transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm shrink-0"
+              title="Sembunyikan / Tampilkan Navigasi"
+            >
+              <Menu size={18} />
+              <span className="hidden md:inline text-[10px] font-extrabold text-white uppercase tracking-wider">Menu</span>
+            </button>
+
             {/* Elegant Logo Image */}
             <div className="w-12 h-12 rounded-full bg-white border-2 border-amber-400 flex items-center justify-center p-0.5 overflow-hidden shrink-0">
               <img 
@@ -670,7 +748,8 @@ export default function App() {
       <div className="max-w-7xl mx-auto w-full px-4 lg:px-6 py-6 flex-1 flex flex-col lg:flex-row gap-6 items-start">
         
         {/* Navigation Sidebar Drawer */}
-        <aside className={`w-full shrink-0 transition-all duration-300 lg:sticky lg:top-24 ${isSidebarCollapsed ? 'lg:w-20' : 'lg:w-72'}`}>
+        {isSidebarOpen && (
+          <aside className={`w-full shrink-0 transition-all duration-300 lg:sticky lg:top-24 lg:max-h-[calc(100vh-120px)] lg:overflow-y-auto lg:overflow-x-hidden ${isSidebarCollapsed ? 'lg:w-20' : 'lg:w-72'}`}>
           <div className="bg-white border border-slate-200/80 rounded-3xl shadow-sm p-4 w-full relative overflow-hidden transition-all duration-300 hover:shadow-md">
             
             {/* Header/Toggle Row */}
@@ -989,6 +1068,7 @@ export default function App() {
             )}
           </div>
         </aside>
+        )}
 
         {/* Dynamic Display Stage */}
         <main className="flex-1 min-w-0 w-full space-y-6">
@@ -1019,6 +1099,14 @@ export default function App() {
               onAddClass={handleAddClass}
               onAddParent={handleAddParent}
               onAddYear={handleAddYear}
+              incomeCategories={incomeCategories}
+              expenseCategories={expenseCategories}
+              onAddIncomeCategory={handleAddIncomeCategory}
+              onUpdateIncomeCategory={handleUpdateIncomeCategory}
+              onDeleteIncomeCategory={handleDeleteIncomeCategory}
+              onAddExpenseCategory={handleAddExpenseCategory}
+              onUpdateExpenseCategory={handleUpdateExpenseCategory}
+              onDeleteExpenseCategory={handleDeleteExpenseCategory}
             />
           )}
 
@@ -1029,6 +1117,7 @@ export default function App() {
               parents={parents}
               classes={classes}
               onAddIncome={handleAddIncome}
+              categories={incomeCategories}
               onViewReceipt={(trx) => {
                 setSelectedReceipt(trx);
                 setIsReceiptOpen(true);
@@ -1038,7 +1127,7 @@ export default function App() {
 
           {/* DISPLAY 4: INPUT PENGELUARAN */}
           {activeTab === 'PENGELUARAN' && role !== 'ORANG_TUA' && role !== 'YAYASAN' && (
-            <ExpenseTransactionComponent onAddExpense={handleAddExpense} />
+            <ExpenseTransactionComponent onAddExpense={handleAddExpense} categories={expenseCategories} />
           )}
 
           {/* DISPLAY 5: BUKU KAS LEDGER */}
@@ -1118,6 +1207,12 @@ export default function App() {
 }
 
 // Wrapper to prevent circular binding of components inside same file
-function ExpenseTransactionComponent({ onAddExpense }: { onAddExpense: (transaction: Omit<ExpenseTransaction, 'id' | 'time'>) => void }) {
-  return <Pengeluaran onAddExpense={onAddExpense} />;
+function ExpenseTransactionComponent({ 
+  onAddExpense, 
+  categories 
+}: { 
+  onAddExpense: (transaction: Omit<ExpenseTransaction, 'id' | 'time'>) => void;
+  categories: { id: string; name: string }[];
+}) {
+  return <Pengeluaran onAddExpense={onAddExpense} categories={categories} />;
 }

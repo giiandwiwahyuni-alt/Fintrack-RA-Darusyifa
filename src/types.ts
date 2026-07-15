@@ -40,17 +40,7 @@ export type PaymentMethod = 'TUNAI' | 'TRANSFER' | 'QRIS';
 
 export type PaymentStatus = 'LUNAS' | 'BELUM_LUNAS';
 
-export type IncomeCategory = 
-  | 'PPDB' 
-  | 'DAFTAR_ULANG' 
-  | 'SPP' 
-  | 'UANG_BUKU' 
-  | 'SERAGAM' 
-  | 'ATK' 
-  | 'KEGIATAN' 
-  | 'TABUNGAN_MASUK' 
-  | 'DONASI_INFAK' 
-  | 'LAIN_LAIN';
+export type IncomeCategory = string;
 
 export interface IncomeTransaction {
   id: string; // Auto transaction ID e.g., "TRX-M-20260714-001"
@@ -72,12 +62,7 @@ export interface IncomeTransaction {
   receiptNumber?: string; // e.g., "KW-2026-0001"
 }
 
-export type ExpenseCategory =
-  | 'GAJI_GURU_HONOR'
-  | 'OPERASIONAL_SEKOLAH' // Listrik, Internet, Air, ATK, Kebersihan
-  | 'SARANA_PRASARANA' // Renovasi, Peralatan, Perawatan Gedung
-  | 'KEGIATAN_SEKOLAH' // PHBI, Market Day, Study Tour, Outing Class
-  | 'LAIN_LAIN';
+export type ExpenseCategory = string;
 
 export interface ExpenseTransaction {
   id: string; // Auto transaction ID e.g., "TRX-K-20260714-001"

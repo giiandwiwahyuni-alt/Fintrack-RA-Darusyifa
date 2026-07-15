@@ -10,9 +10,10 @@ import { ExpenseTransaction, ExpenseCategory } from '../types';
 
 interface PengeluaranProps {
   onAddExpense: (transaction: Omit<ExpenseTransaction, 'id' | 'time'>) => void;
+  categories: { id: string; name: string }[];
 }
 
-export default function Pengeluaran({ onAddExpense }: PengeluaranProps) {
+export default function Pengeluaran({ onAddExpense, categories }: PengeluaranProps) {
   const [category, setCategory] = useState<ExpenseCategory>('OPERASIONAL_SEKOLAH');
   const [subCategory, setSubCategory] = useState('');
   const [amount, setAmount] = useState('');
@@ -99,11 +100,9 @@ export default function Pengeluaran({ onAddExpense }: PengeluaranProps) {
                 onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
                 className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs font-semibold focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600 shadow-sm font-medium transition-colors"
               >
-                <option value="OPERASIONAL_SEKOLAH">Operasional Sekolah (Listrik, Internet, ATK, Air)</option>
-                <option value="GAJI_GURU_HONOR">Gaji Guru & Honor Staff</option>
-                <option value="SARANA_PRASARANA">Sarana Prasarana (Renovasi, Peralatan, Perawatan)</option>
-                <option value="KEGIATAN_SEKOLAH">Kegiatan Siswa (PHBI, Market Day, Outing)</option>
-                <option value="LAIN_LAIN">Pengeluaran Lain-Lain</option>
+                {categories.map(c => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
               </select>
             </div>
 
